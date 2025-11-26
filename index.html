@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendario NBA 2025-2026</title>
+  <style>
+    :root {
+      --primary: #1a2a6c;
+      --secondary: #b21f1f;
+      --accent: #fad390;
+      --light: #f8f9fa;
+      --dark: #212529;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+      color: var(--light);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: rgba(0,0,0,0.7);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.8rem;
+      background: linear-gradient(to right, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-calendar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: #e74c3c;
+      transform: translateY(-2px);
+    }
+
+    #month-year {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .day-name {
+      background: var(--primary);
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      border-radius: 8px;
+      font-size: 1.1rem;
+    }
+
+    .day {
+      background: rgba(255,255,255,0.1);
+      min-height: 100px;
+      border-radius: 8px;
+      padding: 10px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s;
+    }
+
+    .day:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-3px);
+    }
+
+    .day.other-month {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .day.today {
+      background: var(--accent);
+      color: var(--dark);
+      font-weight: bold;
+      box-shadow: 0 0 20px rgba(250,211,144,0.8);
+    }
+
+    .day-number {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .game {
+      font-size: 0.85rem;
+      margin: 4px 0;
+      padding: 4px 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game.home { background: rgba(0, 255, 0, 0.2); }
+    .game.away { background: rgba(255, 255, 0, 0.2); }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .calendar { gap: 6px; }
+      .day { min-height: 80px; padding: 6px; }
+      .game { font-size: 0.75rem; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Calendario NBA 2025-2026</h1>
+    </header>
+
+    <div class="nav-calendar">
+      <button class="nav-btn" id="prev-month">◄ Mes Anterior</button>
+      <div id="month-year"></div>
+      <button class="nav-btn" id="next-month">Mes Siguiente ►</button>
+    </div>
+
+    <div class="calendar" id="calendar">
+      <!-- Se genera con JavaScript -->
+    </div>
+
+    <footer>
+      Calendario NBA interactivo • Temporada 2025-2026 • Actualizado Noviembre 2025
+    </footer>
+  </div>
+
+  <script>
+    const meses = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const diasSemana = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    // Ejemplos de partidos (puedes ampliar esta base de datos)
+    const partidos = {
+      "2025-11-26": [
+        { home: "Lakers", away: "Mavericks", time: "22:30" },
+        { home: "Warriors", away: "Suns", time: "22:00" }
+      ],
+      "2025-11-27": [
+        { home: "Celtics", away: "Knicks", time: "19:30" },
+        { home: "Nuggets", away: "Clippers", time: "21:00" }
+      ],
+      "2025-11-28": [
+        { home: "Heat", away: "Bulls", time: "20:00" },
+        { home: "76ers", away: "Cavaliers", time: "19:30" },
+        { home: "Thunder", away: "Timberwolves", time: "20:00" }
+      ],
+      "2025-12-25": [
+        { home: "Knicks", away: "Spurs", time: "12:00" },
+        { home: "Warriors", away: "Lakers", time: "20:00" },
+        { home: "Nuggets", away: "Suns", time: "22:30" }
+      ],
+      "2026-01-01": [
+        { home: "Celtics", away: "Timberwolves", time: "15:00" },
+        { home: "Lakers", away: "Cavaliers", time: "17:00" }
+      ]
+    };
+
+    let fechaActual = new Date();
+
+    function renderizarCalendario() {
+      const calendar = document.getElementById("calendar");
+      const monthYear = document.getElementById("month-year");
+      calendar.innerHTML = "";
+
+      // Cabecera días de la semana
+      diasSemana.forEach(dia => {
+        const div = document.createElement("div");
+        div.className = "day-name";
+        div.textContent = dia;
+        calendar.appendChild(div);
+      });
+
+      const año = fechaActual.getFullYear();
+      const mes = fechaActual.getMonth();
+
+      monthYear.textContent = `${meses[mes]} ${año}`;
+
+      const primerDia = new Date(año, mes, 1).getDay();
+      const ultimoDia = new Date(año, mes + 1, 0).getDate();
+      const hoy = new Date();
+      const esMesActual = hoy.getMonth() === mes && hoy.getFullYear() === año;
+
+      // Días vacíos del mes anterior
+      for (let i = 0; i < primerDia; i++) {
+        const div = document.createElement("div");
+        div.className = "day other-month";
+        calendar.appendChild(div);
+      }
+
+      // Días del mes
+      for (let dia = 1; dia <= ultimoDia; dia++) {
+        const fechaStr = `${año}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+        const div = document.createElement("div");
+        div.className = "day";
+
+        if (esMesActual && dia === hoy.getDate()) {
+          div.classList.add("today");
+        }
+
+        const num = document.createElement("div");
+        num.className = "day-number";
+        num.textContent = dia;
+        div.appendChild(num);
+
+        // Añadir partidos del día
+        if (partidos[fechaStr]) {
+          partidos[fechaStr].forEach(partido => {
+            const game = document.createElement("div");
+            game.className = "game";
+            game.textContent = `${partido.away} @ ${partido.home} ${partido.time}`;
+            div.appendChild(game);
+          });
+        }
+
+        calendar.appendChild(div);
+      }
+    }
+
+    document.getElementById("prev-month").addEventListener("click", () => {
+      fechaActual.setMonth(fechaActual.getMonth() - 1);
+      renderizarCalendario();
+    });
+
+    document.getElementById("next-month").addEventListener("click", () => {
+      fechaActual.setMonth(fechaActual.getMonth() + 1);
+      renderizarCalendario();
+    });
+
+    // Cargar calendario al iniciar
+    renderizarCalendario();
+  </script>
+</body>
+</html>
